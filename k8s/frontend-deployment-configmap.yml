@@ -1,23 +1,23 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: 
+  name: frontend-td-app
 spec:
-  replicas: 
+  replicas: 4
   selector:
     matchLabels:
-      app:   
+      app: frontend-td-app
   template:
     metadata:
       labels:
-        app: 
+        app: frontend-td-app
     spec:
       containers:
-      - name: 
-        image: 
-        env:
-        - name: 
-          valueFrom:
-            configMapKeyRef:
-              name: 
-              key: 
+        - name: frontend-td-app
+          image: nginx
+          env:
+            - name: frontend-td-app
+              valueFrom:
+                configMapKeyRef:
+                  name: app-td-config
+                  key: PROFESOR

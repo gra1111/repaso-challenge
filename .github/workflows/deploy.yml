@@ -6,22 +6,37 @@ on:
       - main
 
 env:
+  GKE_CLUSTER: ${{vars.GKE_CLUSTER}}
+  GKE_ZONE: ${{vars.GKE_ZONE}}
+  PROJECT_ID: PROJECT_ID
+  PROJECT_NUMBER: PROJECT_NUMBER
 
+  CLUSTER: clouddemo-linux
+  CLUSTER_ZONE: us-central1-a
+
+  REPOSITORY: clouddemo
+  REPOSITORY_REGION: us-central1
+
+  IMAGE: clouddemo
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
-    - name: Authenticate with Google Cloud
-      uses: google-github-actions/auth@v2
-      with:
-        credentials_json: 
-    - uses: "google-github-actions/setup-gcloud@v2"
-      with:
-        install_components: "gke-gcloud-auth-plugin"
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Authenticate with Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json:
+      - uses: "google-github-actions/setup-gcloud@v2"
+        with:
+          install_components: "gke-gcloud-auth-plugin"
 
-    - name: Deploy to GKE
-      run: |
-        gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE
-        kubectl cp index.html $(kubectl get pods -l app=frontend-td-app -o jsonpath="{.items[0].metadata.name}"):/usr/share/nginx/html/index.html
+      - name: Deploy to GKE
+        run: |
+          gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE
+          kubectl cp index.html $(kubectl get pods -l app=frontend-td-app -o jsonpath="{.items[0].metadata.name}"):/usr/share/nginx/html/index.html
+          kubectl apply -f .\k8s\frontend-pvc.yml
+          kubectl apply -f .\k8s\frontend-service.yml
+          kubectl apply -f .\k8s\app-configmap.yml
+          kubectl apply -f .\k8s\frontend-deployment-pvc.yml
